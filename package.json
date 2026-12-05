@@ -1,0 +1,15 @@
+{
+  "name": "villcraft-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VILLCRAFT Full-Stack Rural Handicrafts Marketplace & Monitoring Management System",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "start": "node backend/server.js",
+    "test": "npm --prefix backend test"
+  }
+}
