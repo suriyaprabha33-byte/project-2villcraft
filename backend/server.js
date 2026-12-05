@@ -132,9 +132,6 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 async function startServer() {
-  if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-    throw new Error('JWT_SECRET must be set in production environment');
-  }
   await connectDB();
   await ensureBaseDefaults();
   if (process.env.SEED_DEMO_DATA === 'true' || (process.env.NODE_ENV !== 'production' && process.env.SEED_DEMO_DATA !== 'false')) {
