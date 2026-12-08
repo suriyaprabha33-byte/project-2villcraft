@@ -5,10 +5,12 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM node:20-alpine AS production
+FROM node:20-slim AS production
 WORKDIR /app
 ENV NODE_ENV=production
 ENV SERVE_FRONTEND=true
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libcurl4 && rm -rf /var/lib/apt/lists/*
 
 COPY package*.json ./
 COPY backend/package*.json ./backend/

@@ -4,23 +4,27 @@ let memoryServer = null;
 
 /**
  * Connect to MongoDB using MONGODB_URI.
- * Optionally uses mongodb-memory-server only when USE_MEMORY_DB=true for isolated dev/tests.
+ * Uses mongodb-memory-server when USE_MEMORY_DB=true, or as an ephemeral fallback
+ * in production when MONGODB_URI is not configured.
  */
 async function connectDB() {
-  const useMemory = process.env.USE_MEMORY_DB === 'true';
-  let uri = process.env.MONGODB_URI;
+  let uri = process.env.MONGODB_URI && process.env.MONGODB_URI.trim();
+  const useMemory =
+    process.env.USE_MEMORY_DB === 'true' ||
+    (!uri && process.env.NODE_ENV === 'production');
 
   if (useMemory) {
     const { MongoMemoryServer } = require('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create();
     uri = memoryServer.getUri();
-    console.log('[DB] Using in-memory MongoDB instance for local dev/testing');
-  } else if (!uri) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error(
-        'MONGODB_URI is not set. Add your MongoDB Atlas connection string as MONGODB_URI in Render Environment Variables.'
+    if (!process.env.MONGODB_URI && process.env.NODE_ENV === 'production') {
+      console.warn(
+        '[DB] MONGODB_URI is not set; using ephemeral in-memory MongoDB. Data will reset on restart. Set MONGODB_URI in Render Environment Variables for persistent MongoDB Atlas storage.'
       );
+    } else {
+      console.log('[DB] Using in-memory MongoDB instance for local dev/testing');
     }
+  } else if (!uri) {
     uri = 'mongodb://127.0.0.1:27017/villcraft';
   }
 
@@ -28,6 +32,10 @@ async function connectDB() {
   await mongoose.connect(uri);
   console.log(`[DB] Connected to MongoDB (${useMemory ? 'memory-server' : mongoose.connection.name})`);
   return mongoose.connection;
+}
+
+function isUsingMemoryDB() {
+  return Boolean(memoryServer);
 }
 
 async function disconnectDB() {
@@ -38,4 +46,4 @@ async function disconnectDB() {
   }
 }
 
-module.exports = { connectDB, disconnectDB };
+module.exports = { connectDB, disconnectDB, isUsingMemoryDB };

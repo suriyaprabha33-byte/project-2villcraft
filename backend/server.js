@@ -8,7 +8,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 
-const { connectDB } = require('./config/db');
+const { connectDB, isUsingMemoryDB } = require('./config/db');
 const { seedDemoData, ensureBaseDefaults } = require('./utils/seedDemoData');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
@@ -51,7 +51,12 @@ app.use(
   })
 );
 
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173,http://127.0.0.1:5173')
+const rawOrigins = [
+  process.env.FRONTEND_URL || 'http://localhost:5173,http://127.0.0.1:5173',
+  process.env.RENDER_EXTERNAL_URL || '',
+].join(',');
+
+const allowedOrigins = rawOrigins
   .split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
@@ -134,7 +139,10 @@ app.use(errorHandler);
 async function startServer() {
   await connectDB();
   await ensureBaseDefaults();
-  if (process.env.SEED_DEMO_DATA === 'true' || (process.env.NODE_ENV !== 'production' && process.env.SEED_DEMO_DATA !== 'false')) {
+  const shouldSeedDemo =
+    process.env.SEED_DEMO_DATA === 'true' ||
+    (process.env.SEED_DEMO_DATA !== 'false' && (process.env.NODE_ENV !== 'production' || isUsingMemoryDB()));
+  if (shouldSeedDemo) {
     await seedDemoData();
   }
   const PORT = process.env.PORT || 5000;
