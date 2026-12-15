@@ -233,15 +233,33 @@ const getMe = asyncHandler(async (req, res) => {
 
 const updateProfile = asyncHandler(async (req, res) => {
   const { fullName, phone, avatarUrl } = req.body;
+  if (fullName !== undefined && !String(fullName).trim()) {
+    return res.status(400).json({ success: false, message: 'Full name cannot be empty' });
+  }
+  if (fullName !== undefined && String(fullName).trim().length > 120) {
+    return res.status(400).json({ success: false, message: 'Full name must be 120 characters or fewer' });
+  }
+
   const updated = await User.findByIdAndUpdate(
     req.user._id,
     {
-      ...(fullName ? { fullName } : {}),
+      ...(fullName !== undefined ? { fullName: String(fullName).trim() } : {}),
       ...(phone !== undefined ? { phone } : {}),
       ...(avatarUrl !== undefined ? { avatarUrl } : {}),
     },
     { new: true }
   ).select('-passwordHash');
+
+  if (updated.role === ROLES.ARTISAN) {
+    await Artisan.findOneAndUpdate(
+      { user: updated._id },
+      {
+        ...(fullName !== undefined ? { fullName: updated.fullName } : {}),
+        ...(phone !== undefined ? { phone: updated.phone } : {}),
+        ...(avatarUrl !== undefined ? { profilePhotoUrl: updated.avatarUrl } : {}),
+      }
+    );
+  }
 
   const userPayload = await buildUserSessionPayload(updated);
   res.json({ success: true, user: userPayload });

@@ -19,6 +19,7 @@ import BecomeArtisanPage from './pages/BecomeArtisanPage';
 import ContactPage from './pages/ContactPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import DashboardProfilePage from './pages/DashboardProfilePage';
 
 // Customer Pages
 import CustomerDashboardPage from './pages/CustomerDashboardPage';
@@ -117,6 +118,7 @@ export default function App() {
               <Route index element={<Navigate to="/customer/dashboard" replace />} />
               <Route path="dashboard" element={<CustomerDashboardPage />} />
               <Route path="orders" element={<OrderHistoryPage />} />
+              <Route path="profile" element={<DashboardProfilePage />} />
             </Route>
 
             {/* Authorized Role Dashboards */}
@@ -129,6 +131,7 @@ export default function App() {
               }
             >
               <Route index element={<RoleDashboardRedirect />} />
+              <Route path="profile" element={<DashboardProfilePage />} />
               {/* Artisan Seller Routes */}
               <Route
                 path="artisan"

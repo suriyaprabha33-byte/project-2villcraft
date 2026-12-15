@@ -10,11 +10,11 @@ export const CATEGORY_IMAGE_MAP = {
   'Wooden handicrafts':
     'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=85',
   'Handloom and textiles':
-    'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=85',
+    '/handloom-textiles.webp',
   'Tribal handicrafts':
     'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&w=1200&q=85',
   'Palm leaf crafts':
-    'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1200&q=85',
+    '/palm-leaf-craft.jpg',
   'Metal crafts':
     'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&w=1200&q=85',
   'Stone crafts':

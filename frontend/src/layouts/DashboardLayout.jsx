@@ -22,11 +22,13 @@ import {
   Home,
   Users,
   PlusCircle,
+  UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { VillCraftLogo, MonitoringEmblem } from '../components/VillCraftBrand';
 import NotificationBell from '../components/NotificationBell';
 import { formatRoleLabel } from '../utils/formatters';
+import { DEFAULT_ARTISAN_AVATAR, getArtisanAvatar } from '../utils/craftMedia';
 
 function getRoleNavConfig(role) {
   switch (role) {
@@ -117,6 +119,11 @@ export default function DashboardLayout() {
 
   const config = getRoleNavConfig(user?.role);
   const { RoleIcon, isMonitoringTheme } = config;
+  const profilePath = user?.role === 'customer' ? '/customer/profile' : '/dashboard/profile';
+  const navItems = [...config.items, { to: profilePath, label: 'My Profile', icon: UserRound }];
+  const profileImage = getArtisanAvatar({
+    profilePhotoUrl: user?.avatarUrl || user?.artisan?.profilePhotoUrl,
+  });
 
   const sidebarBg = isMonitoringTheme
     ? 'bg-adminNavy text-white border-r border-adminNavy-700'
@@ -153,15 +160,22 @@ export default function DashboardLayout() {
 
         {/* User / Jurisdiction Summary */}
         <div className="p-4 border-b border-white/10 bg-black/15">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-white/10">
-              <RoleIcon className="w-5 h-5 text-gold-400" />
-            </div>
-            <div className="min-w-0">
+          <Link to={profilePath} onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 rounded-xl hover:bg-white/10 p-1.5 -m-1.5 transition">
+            <img
+              src={profileImage}
+              alt={`${user?.fullName || 'Account'} profile`}
+              onError={(event) => {
+                if (event.currentTarget.src !== DEFAULT_ARTISAN_AVATAR) event.currentTarget.src = DEFAULT_ARTISAN_AVATAR;
+              }}
+              className="w-11 h-11 rounded-full object-cover border-2 border-gold/80 bg-white/10"
+            />
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold truncate">{user?.fullName}</div>
               <div className="text-xs text-gold-400 font-medium">{formatRoleLabel(user?.role)}</div>
+              <div className="text-[10px] text-white/60 mt-0.5">View or edit profile</div>
             </div>
-          </div>
+            <RoleIcon className="w-4 h-4 text-gold-400 shrink-0" />
+          </Link>
           {user?.assignment?.district && (
             <div className="mt-2.5 text-[11px] bg-white/10 rounded-md px-2.5 py-1.5 text-slate-200">
               Jurisdiction: <span className="font-semibold text-white">{user.assignment.district}</span>
@@ -175,7 +189,7 @@ export default function DashboardLayout() {
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {config.items.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
