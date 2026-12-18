@@ -1,36 +1,41 @@
 import { resolveMediaUrl } from '../services/api';
 
+export const DEMO_PRODUCT_IMAGE_BY_SLUG = {
+  'etikoppaka-lacquer-wooden-doll-set-demo': '/products/etikoppaka-dolls.jpg',
+  'traditional-wooden-spice-box-demo': '/products/wooden-spice-box.jpg',
+  'araku-woven-bamboo-pendant-lampshade-demo': '/products/bamboo-lampshade.jpg',
+  'tribal-dokra-brass-peacock-diya-demo': '/products/dokra-peacock-diya.jpg',
+  'godavari-terracotta-cooling-clay-jug-demo':
+    'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=85',
+  'hand-carved-clay-earthen-pot-demo':
+    'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=85',
+  'uppada-jamdani-forest-green-saree-demo': '/handloom-textiles.webp',
+  'natural-indigo-palm-leaf-organizer-demo': '/palm-leaf-craft.jpg',
+  'heritage-terracotta-brass-necklace-demo': '/products/terracotta-brass-necklace.jpg',
+  'hand-chiseled-soapstone-lotus-demo': '/products/soapstone-lotus-holder.jpg',
+};
+
 export const CATEGORY_IMAGE_MAP = {
-  'Bamboo and cane crafts':
-    'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1200&q=85',
+  'Bamboo and cane crafts': '/products/bamboo-lampshade.jpg',
   Terracotta:
     'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=85',
   'Pottery and clay products':
     'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=85',
-  'Wooden handicrafts':
-    'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=85',
-  'Handloom and textiles':
-    '/handloom-textiles.webp',
-  'Tribal handicrafts':
-    'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&w=1200&q=85',
-  'Palm leaf crafts':
-    '/palm-leaf-craft.jpg',
-  'Metal crafts':
-    'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&w=1200&q=85',
-  'Stone crafts':
-    'https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=1200&q=85',
+  'Wooden handicrafts': '/products/etikoppaka-dolls.jpg',
+  'Handloom and textiles': '/handloom-textiles.webp',
+  'Tribal handicrafts': '/products/dokra-peacock-diya.jpg',
+  'Palm leaf crafts': '/palm-leaf-craft.jpg',
+  'Metal crafts': '/products/dokra-peacock-diya.jpg',
+  'Stone crafts': '/products/soapstone-lotus-holder.jpg',
   'Leather crafts':
     'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1200&q=85',
   'Natural fiber crafts':
     'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1200&q=85',
-  'Traditional jewellery':
-    'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1200&q=85',
-  'Handmade decorative products':
-    'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=85',
+  'Traditional jewellery': '/products/terracotta-brass-necklace.jpg',
+  'Handmade decorative products': '/products/wooden-spice-box.jpg',
 };
 
-export const DEFAULT_CRAFT_IMAGE =
-  'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=1200&q=85';
+export const DEFAULT_CRAFT_IMAGE = '/products/bamboo-lampshade.jpg';
 
 export const DEFAULT_ARTISAN_AVATAR =
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=85';
@@ -53,6 +58,9 @@ export function getCategoryImage(categoryName) {
 }
 
 export function getProductImage(product) {
+  if (product?.slug && DEMO_PRODUCT_IMAGE_BY_SLUG[product.slug]) {
+    return DEMO_PRODUCT_IMAGE_BY_SLUG[product.slug];
+  }
   const raw = product?.images?.[0];
   return getUsableMediaUrl(raw) || getCategoryImage(product?.categoryName);
 }

@@ -23,6 +23,9 @@ import {
   Users,
   PlusCircle,
   UserRound,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Compass,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { VillCraftLogo, MonitoringEmblem } from '../components/VillCraftBrand';
@@ -41,6 +44,7 @@ function getRoleNavConfig(role) {
           { to: '/dashboard/super-admin', label: 'Overview & Stats', icon: Shield, end: true },
           { to: '/dashboard/admin/officers', label: 'Officer Management', icon: Users },
           { to: '/dashboard/monitoring/verifications', label: 'Artisan Verification', icon: BadgeCheck },
+          { to: '/dashboard/monitoring/inspections', label: 'Field Inspections', icon: ClipboardList },
           { to: '/dashboard/monitoring/reports', label: 'Monitoring Reports', icon: FileChartColumn },
           { to: '/dashboard/monitoring/analytics', label: 'District Analytics', icon: ChartNoAxesCombined },
           { to: '/dashboard/admin/settings', label: 'Platform Settings', icon: Settings },
@@ -53,6 +57,7 @@ function getRoleNavConfig(role) {
         RoleIcon: ShieldCheck,
         items: [
           { to: '/dashboard/deputy-director', label: 'District Overview', icon: ShieldCheck, end: true },
+          { to: '/dashboard/admin/officers', label: 'Officer Management', icon: Users },
           { to: '/dashboard/monitoring/reports', label: 'Report Approvals', icon: FileChartColumn },
           { to: '/dashboard/monitoring/verifications', label: 'Artisan Verifications', icon: BadgeCheck },
           { to: '/dashboard/monitoring/inspections', label: 'Assign Inspections', icon: ClipboardList },
@@ -107,6 +112,7 @@ function getRoleNavConfig(role) {
           { to: '/customer/orders', label: 'Order History', icon: ShoppingCart },
           { to: '/wishlist', label: 'Wishlist', icon: Landmark },
           { to: '/cart', label: 'Shopping Cart', icon: Package },
+          { to: '/explore', label: 'Explore Handicrafts', icon: Compass },
         ],
       };
   }
@@ -116,6 +122,7 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const config = getRoleNavConfig(user?.role);
   const { RoleIcon, isMonitoringTheme } = config;
@@ -137,46 +144,77 @@ export default function DashboardLayout() {
 
   return (
     <div className={`min-h-screen flex ${isMonitoringTheme ? 'admin-grid-bg' : 'bg-cream'}`}>
+      {/* Mobile Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 transform transition-transform lg:static lg:translate-x-0 flex flex-col ${sidebarBg} ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 transform transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0 flex flex-col ${
+          collapsed ? 'w-72 lg:w-20' : 'w-72'
+        } ${sidebarBg} ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="p-4 border-b border-white/10 flex items-center justify-between">
-          {isMonitoringTheme ? (
-            <MonitoringEmblem size={44} />
-          ) : (
-            <VillCraftLogo variant="dashboard" />
+        <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
+          {!collapsed && (
+            isMonitoringTheme ? (
+              <MonitoringEmblem size={44} />
+            ) : (
+              <VillCraftLogo variant="dashboard" />
+            )
           )}
-          <button
-            type="button"
-            className="lg:hidden p-1.5 rounded text-white/80 hover:text-white"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1 ml-auto">
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => !c)}
+              className="hidden lg:inline-flex p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"
+              title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              aria-label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            >
+              {collapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+            </button>
+            <button
+              type="button"
+              className="lg:hidden p-1.5 rounded text-white/80 hover:text-white"
+              onClick={() => setSidebarOpen(false)}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* User / Jurisdiction Summary */}
         <div className="p-4 border-b border-white/10 bg-black/15">
-          <Link to={profilePath} onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 rounded-xl hover:bg-white/10 p-1.5 -m-1.5 transition">
+          <Link
+            to={profilePath}
+            title={user?.fullName}
+            onClick={() => setSidebarOpen(false)}
+            className={`flex items-center ${collapsed ? 'lg:justify-center' : 'gap-3'} rounded-xl hover:bg-white/10 p-1.5 -m-1.5 transition`}
+          >
             <img
               src={profileImage}
               alt={`${user?.fullName || 'Account'} profile`}
               onError={(event) => {
                 if (event.currentTarget.src !== DEFAULT_ARTISAN_AVATAR) event.currentTarget.src = DEFAULT_ARTISAN_AVATAR;
               }}
-              className="w-11 h-11 rounded-full object-cover border-2 border-gold/80 bg-white/10"
+              className="w-11 h-11 rounded-full object-cover border-2 border-gold/80 bg-white/10 shrink-0"
             />
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold truncate">{user?.fullName}</div>
-              <div className="text-xs text-gold-400 font-medium">{formatRoleLabel(user?.role)}</div>
-              <div className="text-[10px] text-white/60 mt-0.5">View or edit profile</div>
-            </div>
-            <RoleIcon className="w-4 h-4 text-gold-400 shrink-0" />
+            {!collapsed && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold truncate">{user?.fullName}</div>
+                  <div className="text-xs text-gold-400 font-medium">{formatRoleLabel(user?.role)}</div>
+                  <div className="text-[10px] text-white/60 mt-0.5">View or edit profile</div>
+                </div>
+                <RoleIcon className="w-4 h-4 text-gold-400 shrink-0" />
+              </>
+            )}
           </Link>
-          {user?.assignment?.district && (
+          {!collapsed && user?.assignment?.district && (
             <div className="mt-2.5 text-[11px] bg-white/10 rounded-md px-2.5 py-1.5 text-slate-200">
               Jurisdiction: <span className="font-semibold text-white">{user.assignment.district}</span>
               {user.assignment.mandals?.length > 0 && (
@@ -196,15 +234,16 @@ export default function DashboardLayout() {
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                title={item.label}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition ${
+                  `flex items-center ${collapsed ? 'lg:justify-center' : 'gap-3'} px-3.5 py-2.5 rounded-lg text-sm transition ${
                     isActive ? activeLinkClass : inactiveLinkClass
                   }`
                 }
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                {!collapsed && <span>{item.label}</span>}
               </NavLink>
             );
           })}
@@ -213,21 +252,23 @@ export default function DashboardLayout() {
         <div className="p-3 border-t border-white/10 space-y-1">
           <Link
             to="/"
-            className="flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm text-white/80 hover:bg-white/10 transition"
+            title="Public Marketplace"
+            className={`flex items-center ${collapsed ? 'lg:justify-center' : 'gap-3'} px-3.5 py-2 rounded-lg text-sm text-white/80 hover:bg-white/10 transition`}
           >
-            <Home className="w-4 h-4" />
-            <span>Public Marketplace</span>
+            <Home className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Public Marketplace</span>}
           </Link>
           <button
             type="button"
+            title="Sign Out"
             onClick={() => {
               logout();
               navigate('/login');
             }}
-            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm text-red-200 hover:bg-red-500/20 transition"
+            className={`w-full flex items-center ${collapsed ? 'lg:justify-center' : 'gap-3'} px-3.5 py-2 rounded-lg text-sm text-red-200 hover:bg-red-500/20 transition`}
           >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <LogOut className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
